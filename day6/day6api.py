@@ -1,7 +1,8 @@
 #fastapi routes for products
+
 import mysql.connector
 from dotenv import dotenv_values
-from fastapi import FastAPI,HTTPException,Depends
+from fastapi import FastAPI,HTTPException,Depends, Response
 from pydantic import BaseModel,Field
 from decimal import Decimal
 from pathlib import Path
@@ -19,9 +20,10 @@ if missing:
     raise SystemExit(f"Missing or empty settings in .env:{', '.join(missing)}")
 app = FastAPI(title="E-Commerce product API-MYSQL")
 class ProductInput(BaseModel):
-    name:str|None= Field(min_length=2,max_length=100)
-    price:Decimal|None = Field(gt=0,max_digits=10,decimal_places=2)
-    stock:int|None = Field(ge=0)
+    model_config = {'extra':"forbid"}
+    name:str|None= Field( default=None,min_length=2,max_length=100)
+    price:Decimal|None = Field(default=None,gt=0,max_digits=10,decimal_places=2)
+    stock:int|None = Field(default=None,ge=0)
 class Product(ProductInput):
     id:int
 #now we will give our DBConnection
@@ -58,7 +60,53 @@ def create_product(data:ProductInput,db:Database):
         db.rollback()
         raise
     return Product(id=product_id,**data.model_dump())
+#day7 put, patch, delete wit mysql API
+def save_product(product_id:int,changes:dict,db:Database) -> Product:
+    try:
+        with db.cursor(dictionary=True,buffered=True) as cursor:
+            cursor.execute("""select id,name,price,stock from products where id=%s for update""",(product_id,),)
+            current=cursor.fetchone()
+            if current is None:
+                raise HTTPException(status_code=404,detail="Product not found")
+            updated = Product.model_validate({**current, **changes})
+            cursor.execute(
+                """update products set name=%s,price=%s,stock=%s where id=%s""",
+                (updated.name,updated.price,updated.stock,product_id),
+            )
+            db.commit()
+            return updated
+    except (mysql.connector.Error,HTTPException):
+            db.rollback()
+            raise
+@app.put("/products/{product_id}",response_model=Product)
+def replace_product(product_id:int,data:ProductInput,db:Database):
+    return save_product(product_id,data.model_dump(),db)
+@app.patch("/products/{product_id}",response_model=ProductInput)
+def update_product(product_id:int,data:ProductInput,db:Database):
+    changes=data.model_dump(exclude_unset=True)
+    print(changes)
+    if not changes:
+        raise HTTPException(status_code=400,detail="send atleast one field to update")
+    if any (value is None for value in changes.values()):
+        raise HTTPException(status_code=422,detail="omit fields which you want to keep.")
+    return save_product(product_id,changes,db)
+@app.delete("/products/{product_id}",status_code=204)
+def delete_product(product_id:int,db:Database):
+    try:
+        with db.cursor() as cursor:
+            cursor.execute("delete from products where id=%s",(product_id,))
+            if cursor.rowcount==0:
+                raise HTTPException(status_code=404,detail="Product not found")
+            db.commit()
+    except (mysql.connector.Error,HTTPException):
+        db.rollback()
+        raise
+    return Response(status_code=204)
+            
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app,port=8003)
+# USE ecommerce;
+# SHOW DATABASES;
+# SELECT * FROM products;
 
