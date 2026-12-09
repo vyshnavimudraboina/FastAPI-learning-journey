@@ -24,7 +24,7 @@ class ProductInput(BaseModel):
     name:str|None= Field( default=None,min_length=2,max_length=100)
     price:Decimal|None = Field(default=None,gt=0,max_digits=10,decimal_places=2)
     stock:int|None = Field(default=None,ge=0)
-class Product(ProductInput):
+class Product(ProductInput):  
     id:int
 #now we will give our DBConnection
 def get_db():
