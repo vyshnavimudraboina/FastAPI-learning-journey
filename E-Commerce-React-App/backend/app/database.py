@@ -26,3 +26,4 @@ def get_db():
     finally:
         connection.close()
 Database=Annotated[MySQLConnection,Depends(get_db)]
+#database
