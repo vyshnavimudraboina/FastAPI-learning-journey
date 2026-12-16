@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
- baseURL: "https://ecom-backend-2arw.onrender.com/"
+ baseURL: "http://127.0.0.1:8005"
 });
 
 export default api
