@@ -28,10 +28,19 @@ dist-ssr
 .env.*
 !.env.example
 
-# Python cache files
+# Python files
 __pycache__/
-*.pyc
+*.py[cod]
+.venv/
+venv/
 
-# Python virtual environments
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python files
+__pycache__/
+*.py[cod]
 .venv/
 venv/
