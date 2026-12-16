@@ -22,7 +22,7 @@ def get_db():
             detail="Could Not Connect"
         )from exec 
     try:
-        yield connection 
+        yield connection
     finally:
         connection.close()
 Database=Annotated[MySQLConnection,Depends(get_db)]
