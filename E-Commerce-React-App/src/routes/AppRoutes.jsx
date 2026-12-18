@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
 import Wishlist from "../pages/Wishlist";
+import VerifyEmail from "../pages/VerifyEmail";
 import Home from "../pages/Home";
 import Products from "../pages/Products";
 import ProductDetails from "../pages/ProductDetails";
@@ -9,7 +10,7 @@ import EditProduct from "../pages/EditProduct";
 import Register from "../pages/Register";
 import Login from "../pages/Login";
 import Logout from "../pages/Logout";
-function AppRoutes() {
+function AppRoutes({ setUser }) { 
  return (
    <Routes>
      <Route
@@ -39,10 +40,8 @@ function AppRoutes() {
   element={<Register />}
 />
 
-<Route
-  path="/login"
-  element={<Login />}
-/>
+<Route path="/login" element={<Login setUser={setUser} />} />
+<Route path="/verify-email" element={<VerifyEmail />} />
 <Route
   path="/logout"
   element={<Logout />}
