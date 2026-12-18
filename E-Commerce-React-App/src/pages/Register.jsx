@@ -1,68 +1,38 @@
-
 import { useState } from "react";
-import api from "../services/api";
 import { useNavigate } from "react-router-dom";
+import api from "../services/api";
 
 export default function Register() {
-  // Store user input
-  const [user, setUser] = useState({
-    name: "",
-    email: "",
-    password: ""
-  });
-
-  // Store success and error messages
-  const [message, setMessage] = useState("");
+  const navigate = useNavigate();
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const navigate = useNavigate();
+  async function handleSubmit(event) {
+    event.preventDefault();
 
-  // Handle input changes
-  function handleChange(e) {
-    setUser({
-      ...user,
-      [e.target.name]: e.target.value
-    });
-  }
+    const form = event.currentTarget;
+    const { name, email, password } = Object.fromEntries(new FormData(form));
 
-  // Handle registration form submission
-  async function handleSubmit(e) {
-    e.preventDefault();
-
-    setMessage("");
     setError("");
     setSaving(true);
 
     try {
-      // Send registration details to FastAPI backend
-      await api.post("/auth/register", user);
-
-      setMessage("Account created successfully!");
-
-      // Clear form fields
-      setUser({
-        name: "",
-        email: "",
-        password: ""
+      const { data: user } = await api.post("/auth/register", {
+        name: name.trim(),
+        email: email.trim(),
+        password,
       });
 
-      // Navigate to login after successful registration
-      navigate("/login", {
-        state: { message: "Registration successful. Please login." }
+      navigate("/verify-email", {
+        state: { email: user.email },
       });
-
     } catch (err) {
       const detail = err.response?.data?.detail;
 
       if (Array.isArray(detail)) {
         setError(detail.map((item) => item.msg).join(" "));
       } else {
-        setError(
-          typeof detail === "string"
-            ? detail
-            : "Registration failed. Please try again."
-        );
+        setError(typeof detail === "string" ? detail : "Registration failed.");
       }
     } finally {
       setSaving(false);
@@ -72,70 +42,36 @@ export default function Register() {
   return (
     <div className="auth-container">
       <div className="auth-card">
-
-        <h1>Create an account</h1>
-
         <form onSubmit={handleSubmit}>
+          <h1>Create an account</h1>
 
-          {/* Name field */}
           <label>
             Name
-            <input
-              type="text"
-              name="name"
-              placeholder="Enter your name"
-              value={user.name}
-              onChange={handleChange}
-              autoComplete="name"
-              required
-              minLength={2}
-            />
+            <input name="name" autoComplete="name" required minLength={2} />
           </label>
 
-          {/* Email field */}
           <label>
             Email
-            <input
-              type="email"
-              name="email"
-              placeholder="Enter your email"
-              value={user.email}
-              onChange={handleChange}
-              autoComplete="email"
-              required
-            />
+            <input name="email" type="email" autoComplete="email" required />
           </label>
 
-          {/* Password field */}
           <label>
             Password
             <input
-              type="password"
               name="password"
-              placeholder="Enter your password"
-              value={user.password}
-              onChange={handleChange}
+              type="password"
               autoComplete="new-password"
               required
               minLength={8}
             />
           </label>
 
-          {/* Register button */}
-          <button
-            type="submit"
-            className="submit-btn"
-            disabled={saving}
-          >
-            {saving ? "Registering..." : "Register"}
+          <button type="submit" className="submit-btn" disabled={saving}>
+            {saving ? "Registering…" : "Register"}
           </button>
 
+          {error && <p role="alert">{error}</p>}
         </form>
-
-        {/* Success and error messages */}
-        {message && <p role="status">{message}</p>}
-        {error && <p role="alert">{error}</p>}
-
       </div>
     </div>
   );
