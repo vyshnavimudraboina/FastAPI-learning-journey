@@ -11,11 +11,11 @@ app = FastAPI(title="ShopEase API")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:5173"
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
     ],
     allow_methods=["GET","POST"],
     allow_headers=["Content-Type"],
-    allow_credentials=True
 )
 app.include_router(auth.router
                    )
@@ -40,8 +40,6 @@ async def validation_error(request:Request,
                             content={"detail":detail})
     return await request_validation_exception_handler(request,exec)
 
-
-
 @app.get("/test-db")
 def test_db(db:Database):
     cursor = db.cursor()
@@ -49,7 +47,17 @@ def test_db(db:Database):
     result = cursor.fetchone()
     return {"status":"Connected to MYSQL",
             "result":result}
+
+@app.get('/products')
+def get_products(db:Database):
+    with db.cursor(dictionary=True) as cursor:
+        cursor.execute(
+            """SELECT id,name,brand,price,image,category,budget,
+            rating from catalog_products order by id"""
+        )
+        return cursor.fetchall()
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app,port=8005)
-#databse
+    
