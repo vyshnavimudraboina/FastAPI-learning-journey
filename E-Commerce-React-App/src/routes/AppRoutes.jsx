@@ -10,7 +10,8 @@ import EditProduct from "../pages/EditProduct";
 import Register from "../pages/Register";
 import Login from "../pages/Login";
 import Logout from "../pages/Logout";
-function AppRoutes({ setUser }) { 
+
+function AppRoutes({ user,setUser }) { 
  return (
    <Routes>
      <Route
@@ -20,7 +21,7 @@ function AppRoutes({ setUser }) {
 
      <Route
        path="/products"
-       element={<Products />}
+       element={<Products user={user} />}
      />
 
      <Route
