@@ -1,85 +1,57 @@
-import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import api from "../services/api";
 
-function ProductDetails() {
- const { id } = useParams();
+export default function ProductDetails() {
+  const { id } = useParams();
+  const [product, setProduct] = useState(null);
+  const [error, setError] = useState("");
 
- const [product, setProduct] =
-   useState(null);
+  useEffect(() => {
+    let active = true;
 
- useEffect(() => {
-   getProduct();
- }, []);
+    setProduct(null);
+    setError("");
 
- async function getProduct() {
-   try {
-     const response = await api.get(
-       `/products/${id}`
-     );
+    api.get(`/products/${id}`)
+      .then(({ data }) => {
+        if (active) setProduct(data);
+      })
+      .catch((err) => {
+        if (!active) return;
 
-     setProduct(response.data);
-   } catch (error) {
-     console.log(error);
-   }
- }
+        setError(
+          err.response?.status === 404
+            ? "Product not found."
+            : "Could not load the product. Please try again."
+        );
+      });
 
- if (!product) {
-   return <h2>Loading...</h2>;
- }
+    return () => {
+      active = false;
+    };
+  }, [id]);
 
- return (
-   <div className="details">
-     <img
-       src={product.image}
-       alt={product.name}
-     />
+  if (error) {
+    return (
+      <>
+        <p role="alert">{error}</p>
+        <Link to="/products">Back to products</Link>
+      </>
+    );
+  }
 
-     <h1>{product.name}</h1>
+  if (!product) return <p>Loading product…</p>;
 
-     <p>{product.description}</p>
-
-     <h3>Brand</h3>
-     <p>{product.brand}</p>
-
-     <h3>Category</h3>
-     <p>{product.category}</p>
-
-     <h3>Delivery Time</h3>
-     <p>{product.deliveryTime}</p>
-
-     <h3>Warranty</h3>
-     <p>{product.warranty}</p>
-
-     <h3>Color</h3>
-     <p>{product.color}</p>
-
-     <h3>Stock</h3>
-     <p>{product.stock} Units Available</p>
-
-     <h3>Currency</h3>
-     <p>{product.currency}</p>
-
-     <h3>Price</h3>
-     <p>₹ {product.price}</p>
-
-     <h3>Rating</h3>
-     <p>{product.rating}</p>
-
-     <h3>Highlight</h3>
-     <p>{product.highlight}</p>
-
-     <h3>Key Features</h3>
-
-     <ul>
-       {product.features.map(
-         (feature, index) => (
-           <li key={index}>{feature}</li>
-         )
-       )}
-     </ul>
-   </div>
- );
+  return (
+    <div className="details">
+      <img src={product.image} alt={product.name} />
+      <h1>{product.name}</h1>
+      <p>Brand: {product.brand}</p>
+      <p>Category: {product.category}</p>
+      <p>Rating: {product.rating}</p>
+      <p>₹{Number(product.price).toFixed(2)}</p>
+      <Link to="/products">Back to products</Link>
+    </div>
+  );
 }
-
-export default ProductDetails;
