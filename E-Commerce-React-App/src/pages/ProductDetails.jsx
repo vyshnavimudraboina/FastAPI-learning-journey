@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import api from "../services/api";
+import { useDispatch } from "react-redux";
+import { addToCart } from "../features/cartSlice";
 
 export default function ProductDetails() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const [error, setError] = useState("");
+  const dispatch = useDispatch();
 
   useEffect(() => {
     let active = true;
@@ -42,7 +45,7 @@ export default function ProductDetails() {
   }
 
   if (!product) return <p>Loading product…</p>;
-
+  
   return (
     <div className="details">
       <img src={product.image} alt={product.name} />
@@ -51,6 +54,11 @@ export default function ProductDetails() {
       <p>Category: {product.category}</p>
       <p>Rating: {product.rating}</p>
       <p>₹{Number(product.price).toFixed(2)}</p>
+      <button 
+  type="button"
+  className="view-btn"
+  onClick={() => dispatch(addToCart(product))}>Add to Cart</button>
+
       <Link to="/products">Back to products</Link>
     </div>
   );
